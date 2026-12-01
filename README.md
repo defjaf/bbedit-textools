@@ -89,6 +89,8 @@ Put these at the top of any file (same convention as TeXShop, TextMate and VS Co
 % !TEX program = lualatex      % pdflatex (default) | lualatex | xelatex | latex
 ```
 
+TeXShop's older spelling, `% !TEX TS-program = xelatex`, works too. An engine name not in that list falls back to pdflatex with a notification.
+
 Without a `root` line, a file is its own root if it contains `\documentclass`, `\begin{document}` or `\end{document}` (so a preamble kept in an `\input` file is fine). Otherwise TeX Tools looks up to three folders up for a `.tex` file that `\input`s, `\include`s or `\import`s it, following chains of includes. If several do, it prefers the one whose last build read the file (from its `.fls`), then the one with the newest PDF. Project `latexmkrc` files are respected.
 
 ### Settings

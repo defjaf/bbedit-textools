@@ -177,7 +177,10 @@ def show_results(lines):
 # Finding the root file and engine
 # --------------------------------------------------------------------------
 
-MAGIC_RE = re.compile(r"^\s*%\s*!\s*TEX\s+(\w+)\s*=\s*(.+?)\s*$", re.I)
+MAGIC_RE = re.compile(r"^\s*%\s*!\s*TEX\s+([\w-]+)\s*=\s*(.+?)\s*$", re.I)
+
+# Older TeXShop spellings of the same keys ("% !TEX TS-program = xelatex").
+MAGIC_ALIASES = {"ts-program": "program"}
 
 
 def magic_comments(path, max_lines=30):
@@ -188,7 +191,8 @@ def magic_comments(path, max_lines=30):
             for _, line in zip(range(max_lines), f):
                 m = MAGIC_RE.match(line)
                 if m:
-                    out[m.group(1).lower()] = m.group(2)
+                    key = m.group(1).lower()
+                    out[MAGIC_ALIASES.get(key, key)] = m.group(2)
     except OSError:
         pass
     return out
@@ -286,7 +290,12 @@ def find_root(path, _seen=None):
 
 def program_for(root):
     prog = magic_comments(root).get("program", DEFAULT_PROGRAM).lower()
-    return prog if prog in LATEXMK_ENGINE_FLAG else DEFAULT_PROGRAM
+    if prog in LATEXMK_ENGINE_FLAG:
+        return prog
+    notify(f'Unknown engine "{prog}" in % !TEX program — using {DEFAULT_PROGRAM}. '
+           f"Known: {', '.join(LATEXMK_ENGINE_FLAG)}.", title=f"TeX Tools: {Path(root).name}",
+           sound="Basso")
+    return DEFAULT_PROGRAM
 
 
 def tex_env():
