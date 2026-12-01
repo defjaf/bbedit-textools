@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.1 — 2026-12-01
 
 - `% !TEX TS-program = …` (TeXShop's older spelling) now sets the engine; previously it was ignored and the file was built with pdflatex.
 - An unknown engine name in `% !TEX program` now shows a notification instead of silently falling back to pdflatex.
